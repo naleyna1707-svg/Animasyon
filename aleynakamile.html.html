@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anne ve Kızı</title>
+<style>
+:root{--bg:#111}
+html,body{height:100%;margin:0;background:var(--bg);font-family:system-ui,sans-serif}
+#w{height:100%;display:flex;align-items:center;justify-content:center}
+#st{position:relative;height:min(100%,calc(100vw*16/9));aspect-ratio:9/16;overflow:hidden;border-radius:12px;cursor:pointer}
+.sc{position:absolute;inset:0;animation:in .5s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+svg{width:100%;height:100%;display:block}
+.cap{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#fff;font-weight:700;font-size:clamp(16px,5.5vw,26px);padding:0 8%;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#bar{position:absolute;left:0;top:0;height:5px;background:#fff;width:0}
+.tear{animation:tr 1s infinite}
+@keyframes tr{0%{transform:translateY(0);opacity:1}100%{transform:translateY(26px);opacity:0}}
+.fl{animation:fl 2s infinite}
+@keyframes fl{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.pl{animation:pl 2.5s linear forwards}
+@keyframes pl{from{transform:translateX(-80px)}to{transform:translateX(420px)}}
+.cf{animation:cf 2s linear infinite}
+@keyframes cf{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(660px) rotate(360deg)}}
+</style></head><body>
+<div id="w"><div id="st"><div id="bar"></div><div id="sc"></div></div></div>
+<script>
+function P(x,y,s,k,sad,extra){
+  const g=k=='girl';
+  const hair=g?'<path d="M-27 0Q-32 -46 0 -50Q32 -46 27 0L27 30Q20 34 20 30L20 -8Q0 -28 -20 -8L-20 30Q-20 34 -27 30Z" fill="#f2cf5b"/>':'<path d="M-32 14Q-36 -52 0 -54Q36 -52 32 14Q32 38 0 40Q-32 38 -32 14Z" fill="#7b4f9e"/>';
+  const body=g?(extra=='grad'?'#222':'#e86a8c'):'#4a8f7b';
+  const mouth=sad?'M-6 13Q0 7 6 13':'M-8 9Q0 19 8 9';
+  const tears=sad?'<circle class="tear" cx="-9" cy="2" r="2.5" fill="#4aa8ff"/><circle class="tear" cx="9" cy="2" r="2.5" fill="#4aa8ff" style="animation-delay:.4s"/>':'';
+  const cap=extra=='grad'?'<path d="M-30 -46L0 -60L30 -46L0 -34Z" fill="#111"/><rect x="-14" y="-46" width="28" height="10" fill="#111"/><path d="M30 -46V-28" stroke="#ffd34d" stroke-width="3"/>':'';
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-26" y="26" width="52" height="60" rx="20" fill="${body}"/>${hair}<ellipse cx="0" cy="-4" rx="20" ry="24" fill="#f6d3b3"/>
+  <circle cx="-8" cy="-6" r="4.5" fill="#fff"/><circle cx="8" cy="-6" r="4.5" fill="#fff"/><circle cx="-8" cy="-6" r="3" fill="#2f7be8"/><circle cx="8" cy="-6" r="3" fill="#2f7be8"/>
+  <path d="${mouth}" stroke="#a34" stroke-width="2.5" fill="none" stroke-linecap="round"/>${tears}${cap}</g>`;
+}
+function T(x,y,t,s){return `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${t}</text>`}
+const S=[
+ {bg:'#ffe8d6',cap:'Bir anne ve kızı…',svg:()=>`<path d="M60 300L180 210L300 300Z" fill="#c8553d"/><rect x="80" y="300" width="200" height="140" fill="#fff4e0"/>`+P(130,380,1.5,'m',false)+P(235,400,1.2,'girl',false)+T(180,180,'💛',50)+T(110,150,'💛',28).replace('<text','<text class="fl"')},
+ {bg:'#cfe8ff',cap:'Kız, başka bir ülkeye okumaya gidiyor',svg:()=>`<g class="pl">${T(0,150,'✈️',60)}</g>`+T(300,110,'🌍',60)+P(90,420,1.4,'m',true)+P(250,440,1.2,'girl',true)+T(290,540,'🧳',44)},
+ {bg:'#1d2b53',cap:'Mühendis olurken… birbirlerini çok özlüyorlar',svg:()=>P(180,150,1.3,'m',true)+T(180,300,'💙',50).replace('<text','<text class="fl"')+T(180,360,'📞',34)+P(180,500,1.3,'girl',true)+T(270,540,'💻',50)+T(80,540,'⚙️',40)},
+ {bg:'#ffd966',cap:'Mezuniyet: hasret bitti, mutluluk başladı! 🎓',svg:()=>Array.from({length:14},(_,i)=>`<rect class="cf" x="${15+i*25}" y="0" width="9" height="14" fill="${['#e86a8c','#2f7be8','#fff','#7b4f9e'][i%4]}" style="animation-delay:${(i%5)*.35}s"/>`).join('')+P(125,380,1.5,'m',false)+P(225,380,1.5,'girl',false,'grad')+T(180,260,'💛',50).replace('<text','<text class="fl"')+T(180,600,'👩‍🎓',1)}
+];
+const sc=document.getElementById('sc'),bar=document.getElementById('bar');let tm=[];
+function show(i){const s=S[i];sc.innerHTML=`<div class="sc" style="background:${s.bg}"><svg viewBox="0 0 360 640">${s.svg()}</svg><div class="cap">${s.cap}</div></div>`}
+function play(){tm.forEach(clearTimeout);tm=[];S.forEach((_,i)=>tm.push(setTimeout(()=>show(i),i*2500)));tm.push(setTimeout(play,10000));
+ bar.style.transition='none';bar.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 10s linear';bar.style.width='100%'}))}
+document.getElementById('st').onclick=play;play();
+</script></body></html>
